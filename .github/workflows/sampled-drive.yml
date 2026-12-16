@@ -1,0 +1,31 @@
+name: SampledDrive regression
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sampled-drive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install FluxForge
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install .
+      - name: Build a fresh dual-interface FMU
+        run: |
+          mkdir -p build
+          .venv/bin/python -m fluxforge build examples/clocked/SampledDrive.mo --interface both --max-step 0.0001 -o build/SampledDrive.fmu
+      - name: Check FMI schema, analytic trajectories and state rollback
+        run: .venv/bin/python tools/clock_validation.py build/SampledDrive.fmu
