@@ -37,7 +37,7 @@ def main(argv=None):
         prog="fluxforge",
         description="Hybrid Modelica to FMI 2 Model Exchange and Co-Simulation",
     )
-    parser.add_argument("--version", action="version", version=__version__)
+    parser.add_argument("-V", "--version", action="version", version=__version__)
     ap = parser.add_subparsers(dest="command", required=True)
     for mode in ["build", "analyze"]:
         p = ap.add_parser(
